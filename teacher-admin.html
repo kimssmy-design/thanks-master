@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>선생님 관리 페이지 👨‍🏫</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  background: linear-gradient(135deg, #e8f4f8 0%, #d4e9f7 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.header {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 1.8rem;
+  color: #2d5aa0;
+  margin-bottom: 8px;
+}
+
+.header p {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* 로그인 화면 */
+.screen { display: none; }
+.screen.active { display: block; }
+
+.login-card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.input-group {
+  margin-bottom: 16px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border 0.2s;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #2d5aa0;
+}
+
+.btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #2d5aa0, #4a7cc7);
+  color: white;
+  box-shadow: 0 4px 12px rgba(45,90,160,0.3);
+}
+
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-secondary {
+  background: #f5f5f5;
+  color: #666;
+  margin-top: 10px;
+}
+
+.btn-secondary:hover { background: #eee; }
+
+.msg {
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: 10px;
+  min-height: 20px;
+}
+
+.msg.error { color: #e04040; }
+.msg.success { color: #2a9d2a; }
+
+/* 탭 */
+.tab-row {
+  display: flex;
+  gap: 0;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #ddd;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: #fafafa;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #aaa;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: #2d5aa0;
+  color: white;
+}
+
+/* 메인 콘텐츠 */
+.admin-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.select-group {
+  margin-bottom: 16px;
+}
+
+.select-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+.select-group select {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border 0.2s;
+}
+
+.select-group select:focus {
+  outline: none;
+  border-color: #2d5aa0;
+}
+
+.textarea-group {
+  margin-bottom: 16px;
+}
+
+.textarea-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+.textarea-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 100px;
+  transition: border 0.2s;
+}
+
+.textarea-group textarea:focus {
+  outline: none;
+  border-color: #2d5aa0;
+}
+
+/* 목록 */
+.message-list {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 2px solid #f0f0f0;
+}
+
+.message-list h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 12px;
+}
+
+.message-item {
+  background: #f9f9f9;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-left: 4px solid #2d5aa0;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.message-to {
+  font-weight: 700;
+  color: #2d5aa0;
+  font-size: 0.95rem;
+}
+
+.message-date {
+  font-size: 0.75rem;
+  color: #999;
+}
+
+.message-text {
+  font-size: 0.9rem;
+  color: #444;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.btn-delete {
+  background: #ffebee;
+  color: #e04040;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.btn-delete:hover { background: #ffcdd2; }
+
+.empty-msg {
+  text-align: center;
+  padding: 20px;
+  color: #999;
+  font-size: 0.9rem;
+}
+
+/* 로그아웃 버튼 */
+.btn-logout {
+  background: #f0f0f0;
+  color: #666;
+  margin-top: 20px;
+}
+
+.btn-logout:hover { background: #e8e8e8; }
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 헤더 -->
+  <div class="header">
+    <h1>👨‍🏫 선생님 관리</h1>
+    <p>감사 메시지와 경고 메시지를 관리하세요</p>
+  </div>
+
+  <!-- 로그인 화면 -->
+  <div id="screen-login" class="screen active">
+    <div class="login-card">
+      <div class="input-group">
+        <label>선생님 비밀번호</label>
+        <input type="password" id="admin-pw" placeholder="4자리 숫자">
+      </div>
+      <button class="btn btn-primary" onclick="doAdminLogin()">로그인 →</button>
+      <div id="login-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- 관리 화면 -->
+  <div id="screen-admin" class="screen">
+    <!-- 탭 -->
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchAdminTab('thanks')">💝 감사 메시지</button>
+      <button class="tab-btn" onclick="switchAdminTab('warning')">⚠️ 경고 메시지</button>
+    </div>
+
+    <!-- 감사 메시지 탭 -->
+    <div id="tab-thanks" class="admin-card">
+      <p class="section-title">감사 메시지 발송</p>
+      
+      <div class="select-group">
+        <label>학생 선택</label>
+        <select id="thanks-student" onchange="updateThanksDisplay()">
+          <option value="">학생을 선택해주세요</option>
+        </select>
+      </div>
+
+      <div class="textarea-group">
+        <label>감사 메시지</label>
+        <textarea id="thanks-msg" placeholder="예: 2401이 너에게 감사합니다. 항상 도와줘서 고마워!"></textarea>
+      </div>
+
+      <button class="btn btn-primary" onclick="sendThanks()">💝 감사 메시지 발송</button>
+      <div id="thanks-msg-result" class="msg"></div>
+
+      <!-- 발송 목록 -->
+      <div class="message-list">
+        <h3>발송된 감사 메시지</h3>
+        <div id="thanks-list" class="empty-msg">아직 발송된 메시지가 없습니다.</div>
+      </div>
+    </div>
+
+    <!-- 경고 메시지 탭 -->
+    <div id="tab-warning" class="admin-card hidden">
+      <p class="section-title">경고 메시지 발송</p>
+      
+      <div class="select-group">
+        <label>학생 선택</label>
+        <select id="warning-student" onchange="updateWarningDisplay()">
+          <option value="">학생을 선택해주세요</option>
+        </select>
+      </div>
+
+      <div class="textarea-group">
+        <label>경고 메시지</label>
+        <textarea id="warning-msg" placeholder="예: 감사일기가 너무 짧아요. 자세히 써봐요!"></textarea>
+      </div>
+
+      <button class="btn btn-primary" onclick="sendWarning()" style="background: linear-gradient(90deg, #e67e22, #d84315); box-shadow: 0 4px 12px rgba(230,126,34,0.3);">⚠️ 경고 메시지 발송</button>
+      <div id="warning-msg-result" class="msg"></div>
+
+      <!-- 발송 목록 -->
+      <div class="message-list">
+        <h3>발송된 경고 메시지</h3>
+        <div id="warning-list" class="empty-msg">아직 발송된 메시지가 없습니다.</div>
+      </div>
+    </div>
+
+    <button class="btn btn-logout" onclick="doAdminLogout()">로그아웃</button>
+  </div>
+</div>
+
+<script>
+// ===== 설정 =====
+const GAS_URL = 'https://script.google.com/macros/d/YOUR_GAS_DEPLOYMENT_ID/usep'; // ← GAS URL로 교체 필요
+let adminLoggedIn = false;
+let allStudents = []; // 학생 목록 캐시
+let thanksList = []; // 감사 메시지 목록
+let warningList = []; // 경고 메시지 목록
+
+// ===== 로그인 =====
+async function doAdminLogin() {
+  const pw = document.getElementById('admin-pw').value.trim();
+  const msg = document.getElementById('login-msg');
+
+  if (!pw) {
+    msg.textContent = '비밀번호를 입력해주세요.';
+    msg.className = 'msg error';
+    return;
+  }
+
+  const loginBtn = event.target;
+  loginBtn.disabled = true;
+  loginBtn.innerHTML = '<span class="spinner"></span>확인 중...';
+  msg.textContent = '';
+
+  try {
+    const res = await gas('checkAdminPw', { pw });
+    
+    if (res.ok) {
+      adminLoggedIn = true;
+      msg.className = 'msg success';
+      msg.textContent = '✅ 로그인 성공!';
+      setTimeout(() => {
+        showAdminScreen();
+      }, 600);
+    } else {
+      msg.className = 'msg error';
+      msg.textContent = res.msg || '비밀번호가 틀렸어요.';
+      loginBtn.disabled = false;
+      loginBtn.innerHTML = '로그인 →';
+    }
+  } catch(e) {
+    console.error(e);
+    msg.className = 'msg error';
+    msg.textContent = '연결 오류. 잠시 후 다시 시도해주세요.';
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = '로그인 →';
+  }
+}
+
+async function showAdminScreen() {
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-admin').classList.add('active');
+  
+  // 학생 목록 로드
+  try {
+    const res = await gas('getStudents', {});
+    if (res.students) {
+      allStudents = res.students;
+      populateStudentSelects();
+      loadThanksMessages();
+      loadWarningMessages();
+    }
+  } catch(e) {
+    console.error('학생 목록 로드 실패:', e);
+  }
+}
+
+function populateStudentSelects() {
+  const thanksSelect = document.getElementById('thanks-student');
+  const warningSelect = document.getElementById('warning-student');
+  
+  thanksSelect.innerHTML = '<option value="">학생을 선택해주세요</option>';
+  warningSelect.innerHTML = '<option value="">학생을 선택해주세요</option>';
+  
+  allStudents.forEach(student => {
+    const opt1 = document.createElement('option');
+    opt1.value = student.id;
+    opt1.textContent = `${student.id} (${student.name})`;
+    thanksSelect.appendChild(opt1);
+
+    const opt2 = document.createElement('option');
+    opt2.value = student.id;
+    opt2.textContent = `${student.id} (${student.name})`;
+    warningSelect.appendChild(opt2);
+  });
+}
+
+// ===== 감사 메시지 =====
+async function sendThanks() {
+  const studentId = document.getElementById('thanks-student').value.trim();
+  const msg = document.getElementById('thanks-msg').value.trim();
+  const resultMsg = document.getElementById('thanks-msg-result');
+
+  if (!studentId || !msg) {
+    resultMsg.textContent = '학생과 메시지를 모두 입력해주세요.';
+    resultMsg.className = 'msg error';
+    return;
+  }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>발송 중...';
+  resultMsg.textContent = '';
+
+  try {
+    const res = await gas('sendThanks', {
+      studentId,
+      message: msg,
+      timestamp: new Date().toLocaleString('ko-KR')
+    });
+
+    if (res.ok) {
+      resultMsg.className = 'msg success';
+      resultMsg.textContent = '✅ 감사 메시지가 발송됐어요!';
+      document.getElementById('thanks-msg').value = '';
+      document.getElementById('thanks-student').value = '';
+      loadThanksMessages();
+    } else {
+      resultMsg.className = 'msg error';
+      resultMsg.textContent = res.msg || '발송 오류.';
+    }
+  } catch(e) {
+    resultMsg.className = 'msg error';
+    resultMsg.textContent = '연결 오류.';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '💝 감사 메시지 발송';
+}
+
+async function loadThanksMessages() {
+  try {
+    const res = await gas('getThanks', {});
+    if (res.messages) {
+      thanksList = res.messages;
+      displayThanksMessages();
+    }
+  } catch(e) {
+    console.error('감사 메시지 로드 실패:', e);
+  }
+}
+
+function displayThanksMessages() {
+  const container = document.getElementById('thanks-list');
+  
+  if (thanksList.length === 0) {
+    container.innerHTML = '<div class="empty-msg">아직 발송된 메시지가 없습니다.</div>';
+    return;
+  }
+
+  container.innerHTML = thanksList.map((item, idx) => `
+    <div class="message-item">
+      <div class="message-header">
+        <span class="message-to">→ ${item.studentId} (${item.studentName || '?'})</span>
+        <span class="message-date">${item.timestamp}</span>
+      </div>
+      <div class="message-text">${escapeHtml(item.message)}</div>
+      <button class="btn-delete" onclick="deleteThanksMessage(${idx})">삭제</button>
+    </div>
+  `).join('');
+}
+
+async function deleteThanksMessage(idx) {
+  if (!confirm('정말 삭제할까요?')) return;
+  
+  try {
+    const res = await gas('deleteThanks', { index: idx });
+    if (res.ok) {
+      loadThanksMessages();
+    }
+  } catch(e) {
+    alert('삭제 오류: ' + e.message);
+  }
+}
+
+function updateThanksDisplay() {
+  // 학생 선택하면 필요시 추가 로직
+}
+
+// ===== 경고 메시지 =====
+async function sendWarning() {
+  const studentId = document.getElementById('warning-student').value.trim();
+  const msg = document.getElementById('warning-msg').value.trim();
+  const resultMsg = document.getElementById('warning-msg-result');
+
+  if (!studentId || !msg) {
+    resultMsg.textContent = '학생과 메시지를 모두 입력해주세요.';
+    resultMsg.className = 'msg error';
+    return;
+  }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>발송 중...';
+  resultMsg.textContent = '';
+
+  try {
+    const res = await gas('sendWarning', {
+      studentId,
+      message: msg,
+      timestamp: new Date().toLocaleString('ko-KR')
+    });
+
+    if (res.ok) {
+      resultMsg.className = 'msg success';
+      resultMsg.textContent = '✅ 경고 메시지가 발송됐어요!';
+      document.getElementById('warning-msg').value = '';
+      document.getElementById('warning-student').value = '';
+      loadWarningMessages();
+    } else {
+      resultMsg.className = 'msg error';
+      resultMsg.textContent = res.msg || '발송 오류.';
+    }
+  } catch(e) {
+    resultMsg.className = 'msg error';
+    resultMsg.textContent = '연결 오류.';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '⚠️ 경고 메시지 발송';
+}
+
+async function loadWarningMessages() {
+  try {
+    const res = await gas('getWarnings', {});
+    if (res.messages) {
+      warningList = res.messages;
+      displayWarningMessages();
+    }
+  } catch(e) {
+    console.error('경고 메시지 로드 실패:', e);
+  }
+}
+
+function displayWarningMessages() {
+  const container = document.getElementById('warning-list');
+  
+  if (warningList.length === 0) {
+    container.innerHTML = '<div class="empty-msg">아직 발송된 메시지가 없습니다.</div>';
+    return;
+  }
+
+  container.innerHTML = warningList.map((item, idx) => `
+    <div class="message-item" style="border-left-color: #e67e22;">
+      <div class="message-header">
+        <span class="message-to" style="color: #e67e22;">→ ${item.studentId} (${item.studentName || '?'})</span>
+        <span class="message-date">${item.timestamp}</span>
+      </div>
+      <div class="message-text">${escapeHtml(item.message)}</div>
+      ${item.read ? '<span style="color: #999; font-size: 0.8rem;">✓ 읽음</span>' : '<span style="color: #e67e22; font-size: 0.8rem; font-weight: 700;">● 미읽음</span>'}
+      <button class="btn-delete" onclick="deleteWarningMessage(${idx})">삭제</button>
+    </div>
+  `).join('');
+}
+
+async function deleteWarningMessage(idx) {
+  if (!confirm('정말 삭제할까요?')) return;
+  
+  try {
+    const res = await gas('deleteWarning', { index: idx });
+    if (res.ok) {
+      loadWarningMessages();
+    }
+  } catch(e) {
+    alert('삭제 오류: ' + e.message);
+  }
+}
+
+function updateWarningDisplay() {
+  // 학생 선택하면 필요시 추가 로직
+}
+
+// ===== 탭 전환 =====
+function switchAdminTab(tab) {
+  document.querySelectorAll('#tab-thanks, #tab-warning').forEach(el => {
+    el.classList.add('hidden');
+  });
+  
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  if (tab === 'thanks') {
+    document.getElementById('tab-thanks').classList.remove('hidden');
+    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+  } else {
+    document.getElementById('tab-warning').classList.remove('hidden');
+    document.querySelectorAll('.tab-btn')[1].classList.add('active');
+  }
+}
+
+// ===== 로그아웃 =====
+function doAdminLogout() {
+  if (!confirm('로그아웃할까요?')) return;
+  
+  adminLoggedIn = false;
+  document.getElementById('screen-admin').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('admin-pw').value = '';
+  document.getElementById('login-msg').textContent = '';
+}
+
+// ===== GAS 통신 =====
+async function gas(action, data, retries = 3) {
+  const url = GAS_URL + '?action=' + action;
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } catch(e) {
+      if (attempt === retries) throw e;
+      await new Promise(r => setTimeout(r, attempt * 1000));
+    }
+  }
+}
+
+// ===== 유틸 =====
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// hidden 클래스 추가
+const style = document.createElement('style');
+style.textContent = '.hidden { display: none !important; }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>
