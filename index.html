@@ -393,7 +393,7 @@ body {
 
 <script>
 // ===== 설정 =====
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbyK12BER8P0RCKq6Jw0XLAV59fiQ3Tq6OhNTAfwBmdvXxBe0U1Dafd6_RPNrhNhAsUF/exec'; // ← GAS URL로 교체 필요
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwI4BGzrsGtQWzUMN8PLwaCdNnxy1fu9tGuEg_fw1lnWJ9v5e6j7wZN0iISc7AioU_Y/exec'; // ← GAS URL로 교체 필요
 let adminLoggedIn = false;
 let allStudents = []; // 학생 목록 캐시
 let thanksList = []; // 감사 메시지 목록
@@ -548,16 +548,16 @@ function displayThanksMessages() {
         <span class="message-date">${item.timestamp}</span>
       </div>
       <div class="message-text">${escapeHtml(item.message)}</div>
-      <button class="btn-delete" onclick="deleteThanksMessage(${idx})">삭제</button>
+      <button class="btn-delete" onclick="deleteThanksMessage('${item.timestamp}')">삭제</button>
     </div>
   `).join('');
 }
 
-async function deleteThanksMessage(idx) {
+async function deleteThanksMessage(timestamp) {
   if (!confirm('정말 삭제할까요?')) return;
   
   try {
-    const res = await gas('deleteThanks', { index: idx });
+    const res = await gas('deleteThanks', { timestamp: timestamp });
     if (res.ok) {
       loadThanksMessages();
     }
@@ -641,16 +641,16 @@ function displayWarningMessages() {
       </div>
       <div class="message-text">${escapeHtml(item.message)}</div>
       ${item.read ? '<span style="color: #999; font-size: 0.8rem;">✓ 읽음</span>' : '<span style="color: #e67e22; font-size: 0.8rem; font-weight: 700;">● 미읽음</span>'}
-      <button class="btn-delete" onclick="deleteWarningMessage(${idx})">삭제</button>
+      <button class="btn-delete" onclick="deleteWarningMessage('${item.timestamp}')">삭제</button>
     </div>
   `).join('');
 }
 
-async function deleteWarningMessage(idx) {
+async function deleteWarningMessage(timestamp) {
   if (!confirm('정말 삭제할까요?')) return;
   
   try {
-    const res = await gas('deleteWarning', { index: idx });
+    const res = await gas('deleteWarning', { timestamp: timestamp });
     if (res.ok) {
       loadWarningMessages();
     }
